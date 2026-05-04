@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة القطع - إضافة وحذف وتعديل</title>
+    <style>
+        body {
+            background-color: black;
+            color: limegreen; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1100px; margin: auto; }
+
+        .controls {
+            background-color: #0a0a0a;
+            padding: 20px;
+            border: 1px solid #004400;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            background-color: #111;
+            color: limegreen;
+            border: 1px solid green;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        /* تنسيق الأزرار */
+        button {
+            padding: 8px 15px;
+            margin: 2px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn { background-color: green; color: black; }
+        .add-btn:hover { background-color: limegreen; }
+
+        .delete-btn { background-color: #800000; color: white; }
+        .delete-btn:hover { background-color: red; }
+
+        .edit-btn { background-color: #cca300; color: black; }
+        .edit-btn:hover { background-color: yellow; }
+
+        .save-btn { background-color: #0055ff; color: white; }
+        .save-btn:hover { background-color: #3385ff; }
+
+        /* الجدول */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            border: 1px solid #004400;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th { background-color: #052205; }
+
+        /* تنسيق المدخلات داخل الجدول أثناء التعديل */
+        .edit-input {
+            width: 90%;
+            padding: 5px;
+            background-color: #222;
+            color: white;
+            border: 1px solid limegreen;
+        }
+
+        h2 { border-bottom: 2px solid green; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>نظام إدارة قطع الغيار المتطور</h2>
+
+    <div class="controls">
+        <strong>بحث: </strong>
+        <input type="text" id="searchInput" placeholder="ابحث..." onkeyup="searchTable()">
+    </div>
+
+    <div class="controls">
+        <strong>إضافة قطعة جديدة:</strong><br>
+        <input type="text" id="newModel" placeholder="الموديل">
+        <input type="text" id="newPart" placeholder="القطعة">
+        <input type="text" id="newPrice" placeholder="السعر">
+        <button class="add-btn" onclick="addRow()">إضافة</button>
+    </div>
+
+    <table id="partsTable">
+        <thead>
+            <tr>
+                <th>الموديل</th>
+                <th>القطعة</th>
+                <th>السعر (ريال)</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr>
+                <td>ايفون XR</td>
+                <td>بطارية</td>
+                <td>150 - 250</td>
+                <td>
+                    <button class="edit-btn" onclick="editRow(this)">تعديل</button>
+                    <button class="delete-btn" onclick="deleteRow(this)">حذف</button>
+                </td>
+            </tr>
+            <tr>
+                <td>ايفون 11 برو</td>
+                <td>شاشة</td>
+                <td>350 - 600</td>
+                <td>
+                    <button class="edit-btn" onclick="editRow(this)">تعديل</button>
+                    <button class="delete-btn" onclick="deleteRow(this)">حذف</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function addRow() {
+        const model = document.getElementById('newModel').value;
+        const part = document.getElementById('newPart').value;
+        const price = document.getElementById('newPrice').value;
+
+        if (model && part && price) {
+            const tableBody = document.getElementById('tableBody');
+            const newRow = tableBody.insertRow();
+            newRow.innerHTML = `
+                <td>${model}</td>
+                <td>${part}</td>
+                <td>${price}</td>
+                <td>
+                    <button class="edit-btn" onclick="editRow(this)">تعديل</button>
+                    <button class="delete-btn" onclick="deleteRow(this)">حذف</button>
+                </td>`;
+            document.getElementById('newModel').value = '';
+            document.getElementById('newPart').value = '';
+            document.getElementById('newPrice').value = '';
+        } else {
+            alert("اكمل البيانات أولاً");
+        }
+    }
+
+    function deleteRow(btn) {
+        if (confirm("هل تريد الحذف؟")) {
+            const row = btn.closest('tr');
+            row.remove();
+        }
+    }
+
+    function editRow(btn) {
+        const row = btn.closest('tr');
+        const cells = row.cells;
+
+        if (btn.innerText === "تعديل") {
+            // تحويل النص إلى حقول إدخال
+            for (let i = 0; i < 3; i++) {
+                const value = cells[i].innerText;
+                cells[i].innerHTML = `<input type="text" class="edit-input" value="${value}">`;
+            }
+            btn.innerText = "حفظ";
+            btn.className = "save-btn";
+        } else {
+            // حفظ القيم الجديدة
+            for (let i = 0; i < 3; i++) {
+                const newValue = cells[i].querySelector('input').value;
+                cells[i].innerText = newValue;
+            }
+            btn.innerText = "تعديل";
+            btn.className = "edit-btn";
+        }
+    }
+
+    function searchTable() {
+        let input = document.getElementById("searchInput").value.toLowerCase();
+        let rows = document.getElementById("tableBody").getElementsByTagName("tr");
+        for (let row of rows) {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? "" : "none";
+        }
+    }
+</script>
+
+</body>
+</html>
